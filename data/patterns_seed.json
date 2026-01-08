@@ -1,0 +1,290 @@
+[
+  {
+    "patternKey": "game_adaptation_penalty",
+    "name": "Video Game Adaptation Curse",
+    "description": "Historically, video game adaptations have struggled with critics. The translation from interactive to passive media often loses what made the game compelling, and studios frequently misunderstand the source material. However, recent years have shown some exceptions, particularly with adaptations that treat games as distinct source material.",
+    "howToUse": "• Apply a penalty of 10-25 points for video game adaptations\n• Watch for exceptions: adaptations that de-emphasize game mechanics or focus on story\n• Consider budget tier: big-budget attempts may mitigate some penalty\n• Recent trend shows slightly improved reception (2020s vs 2000s)",
+    "typicalDirection": "Penalty",
+    "typicalMagnitude": "medium to large (15-30 points)",
+    "examples": ["Super Mario Bros. (1993)", "Assassin's Creed", "Warcraft", "Mortal Kombat (2021)"],
+    "counterexamples": ["The Last of Us (TV)", "Arcane"],
+    "relatedPatterns": ["adaptation_curse", "source_material_mismatch"]
+  },
+  {
+    "patternKey": "late_franchise_fatigue",
+    "name": "Late Franchise Sequel Fatigue",
+    "description": "As franchises continue beyond their initial trilogy or peak, critics often grow weary. Entry numbers 4+ frequently face higher scrutiny, especially if they feel formulaic or cash-grabby. However, long-running franchises that evolve or take risks can still succeed.",
+    "howToUse": "• Apply increasing penalty for franchise entries beyond #3\n• Entry 4-5: expect 5-15 point penalty\n• Entry 6+: expect 10-25 point penalty\n• Exception: franchises that meaningfully evolve or reset\n• Spin-offs and reboots don't follow this pattern",
+    "typicalDirection": "Penalty",
+    "typicalMagnitude": "small to medium (5-20 points, increases with entry number)",
+    "examples": ["Fast & Furious 9", "Pirates of the Caribbean 5", "Transformers: The Last Knight", "Die Hard 5"],
+    "counterexamples": ["Mission: Impossible - Fallout", "Mad Max: Fury Road"],
+    "relatedPatterns": ["franchise_entry_number", "formulaic_sequel"]
+  },
+  {
+    "patternKey": "auteur_prestige_boost",
+    "name": "Auteur Director Prestige Boost",
+    "description": "Films from critically acclaimed directors with established artistic visions often receive more favorable reviews. Critics tend to evaluate these films through a different lens, valuing artistic merit over commercial appeal. Directors with festival credentials or Oscar history particularly benefit.",
+    "howToUse": "• Apply boost of 5-20 points for established auteur directors\n• Stronger boost if director has festival/awards history\n• Boost reduced if director steps outside usual genre/style\n• Works especially well with awards season releases",
+    "typicalDirection": "Boost",
+    "typicalMagnitude": "small to medium (5-20 points)",
+    "examples": ["The Shape of Water", "Moonlight", "Parasite", "Nomadland"],
+    "counterexamples": ["The Last Duel (Scott)", "Tenet (Nolan - mixed)"],
+    "relatedPatterns": ["festival_premiere_boost", "awards_play"]
+  },
+  {
+    "patternKey": "comic_book_superhero_saturation",
+    "name": "Superhero Fatigue",
+    "description": "The oversaturation of superhero content has led to diminishing returns with critics. While early entries in a universe or innovative takes still score well, formulaic entries face harsher judgment. Critics increasingly penalize films that feel like assembly-line products.",
+    "howToUse": "• Recent entries (2020s) in established universes face 5-15 point penalty\n• Exception: standalone films or genre-bending entries\n• Origin stories and first entries in new sub-series often score better\n• Lower-tier budget or R-rated takes sometimes outperform expectations",
+    "typicalDirection": "Penalty",
+    "typicalMagnitude": "small to medium (5-15 points, stronger in 2020s)",
+    "examples": ["Thor: Love and Thunder", "Ant-Man and the Wasp: Quantumania", "The Marvels"],
+    "counterexamples": ["Spider-Man: Into the Spider-Verse", "Logan", "The Batman"],
+    "relatedPatterns": ["late_franchise_fatigue", "formulaic_sequel"]
+  },
+  {
+    "patternKey": "book_adaptation_prestige",
+    "name": "Literary Adaptation Prestige",
+    "description": "Adaptations of acclaimed novels, especially literary fiction or historical works, often benefit from the perceived intellectual weight of their source material. Critics appreciate when filmmakers respect the source while adding cinematic value.",
+    "howToUse": "• Apply boost of 5-15 points for adaptations of literary fiction\n• Historical/literary adaptations stronger than genre fiction\n• Boost reduced if adaptation is widely seen as unfaithful\n• Works best when director has prestige credentials",
+    "typicalDirection": "Boost",
+    "typicalMagnitude": "small to medium (5-15 points)",
+    "examples": ["Little Women (2019)", "The Remains of the Day", "No Country for Old Men", "The Handmaid's Tale adaptations"],
+    "counterexamples": ["The Goldfinch", "Beloved"],
+    "relatedPatterns": ["auteur_prestige_boost", "source_material_prestige"]
+  },
+  {
+    "patternKey": "horror_genre_ceiling",
+    "name": "Horror Genre Scoring Ceiling",
+    "description": "Horror films traditionally score lower than other genres, as critics often prioritize artistic merit over scares. However, elevated horror that combines genre thrills with social commentary or artistic craft can break through this ceiling.",
+    "howToUse": "• Baseline expectation: horror scores 10-20 points lower than equivalent drama\n• Elevated horror (social commentary, artistic craft) can score 60-80+\n• Pure genre horror typically caps around 60-70\n• Low-budget horror with high concept can outperform big-budget jumpscare fests",
+    "typicalDirection": "Depends",
+    "typicalMagnitude": "ceiling effect: pure horror often 10-20 points below equivalent drama",
+    "examples": ["Hereditary", "Get Out", "The Witch", "Midsommar"],
+    "counterexamples": ["The Conjuring", "It (2017)", "A Quiet Place"],
+    "relatedPatterns": ["elevated_genre", "social_commentary_boost"]
+  },
+  {
+    "patternKey": "comedy_critics_difficulty",
+    "name": "Comedy Scoring Challenge",
+    "description": "Critics often struggle to evaluate comedy, as humor is highly subjective. Broad comedies score lower than comedies with dramatic elements or social commentary. Critics favor comedies that also function as dramas or satires.",
+    "howToUse": "• Pure comedy typically scores 10-25 points lower than equivalent drama\n• Dramedies and satirical comedies score better\n• High-concept comedies outperform lowbrow humor\n• Awards season comedies usually have dramatic elements",
+    "typicalDirection": "Depends",
+    "typicalMagnitude": "pure comedy often 10-25 points below equivalent drama; dramedy can match drama",
+    "examples": ["The Big Sick", "The Grand Budapest Hotel", "The Favourite"],
+    "counterexamples": ["Step Brothers", "Grown Ups", "Paul Blart: Mall Cop"],
+    "relatedPatterns": ["elevated_genre", "social_commentary_boost"]
+  },
+  {
+    "patternKey": "festival_premiere_boost",
+    "name": "Festival Premiere Momentum",
+    "description": "Films that premiere at prestigious festivals (Cannes, Sundance, Toronto, Venice) often enter the conversation with built-in critical momentum. Festival buzz and early reviews can set expectations that influence later reviews.",
+    "howToUse": "• Apply boost of 5-20 points for festival premieres\n• Tier 1 festivals (Cannes, Venice, Toronto) have stronger effect\n• Boost strongest for breakout hits and award winners\n• Effect diminished if film underperforms expectations post-festival",
+    "typicalDirection": "Boost",
+    "typicalMagnitude": "small to medium (5-20 points)",
+    "examples": ["Parasite", "Nomadland", "Moonlight", "Everything Everywhere All at Once"],
+    "counterexamples": ["Don't Worry Darling", "The Laundromat"],
+    "relatedPatterns": ["awards_play", "auteur_prestige_boost"]
+  },
+  {
+    "patternKey": "reboot_curse",
+    "name": "Reboot and Remake Skepticism",
+    "description": "Critics are often skeptical of reboots and remakes, especially of beloved classics. Unless the new version adds significant artistic or cultural value, critics tend to compare unfavorably to the original. However, remakes of films that were flawed but had potential can exceed originals.",
+    "howToUse": "• Apply penalty of 5-20 points for remakes of classics\n• Exception: remakes of lesser-known or flawed originals\n• Remakes that update for new context can overcome penalty\n• Animated to live-action remakes face particular scrutiny",
+    "typicalDirection": "Penalty",
+    "typicalMagnitude": "small to medium (5-20 points)",
+    "examples": ["Lion King (2019)", "Ghostbusters (2016)", "Total Recall (2012)"],
+    "counterexamples": ["A Star is Born (2018)", "True Grit (2010)", "The Departed"],
+    "relatedPatterns": ["adaptation_curse", "nostalgia_fail"]
+  },
+  {
+    "patternKey": "animated_family_boost",
+    "name": "Animated Family Film Scoring",
+    "description": "Animated films, especially from major studios, tend to score well with critics. The format allows for creative storytelling and visual artistry that critics appreciate. However, formulaic sequels and low-effort entries face criticism.",
+    "howToUse": "• Major studio animated originals typically score 70-95\n• Pixar/DreamWorks originals often score 80-95\n• Sequels score 5-15 points lower than originals\n• Low-budget or formulaic animation scores much lower",
+    "typicalDirection": "Boost",
+    "typicalMagnitude": "medium (15-25 points above equivalent live-action family film)",
+    "examples": ["Inside Out", "Spider-Man: Into the Spider-Verse", "Coco", "Moana"],
+    "counterexamples": ["Home (2015)", "Norm of the North", "Planes"],
+    "relatedPatterns": ["family_friendly_boost", "animation_artistry"]
+  },
+  {
+    "patternKey": "true_story_dramatization",
+    "name": "True Story Prestige",
+    "description": "Films based on true stories, especially historical dramas or biopics, often receive favorable critical treatment. The combination of real-world significance and dramatic storytelling appeals to critics. However, historical inaccuracies or exploitation of real events can backfire.",
+    "howToUse": "• Apply boost of 5-15 points for true story adaptations\n• Historical dramas and biopics score best\n• Contemporary true stories (recent events) may score slightly lower\n• Works especially well with awards season releases",
+    "typicalDirection": "Boost",
+    "typicalMagnitude": "small to medium (5-15 points)",
+    "examples": ["12 Years a Slave", "The Imitation Game", "Hidden Figures", "The Social Network"],
+    "counterexamples": ["The Walk", "Unbroken"],
+    "relatedPatterns": ["awards_play", "historical_drama"]
+  },
+  {
+    "patternKey": "summer_blockbuster_expectations",
+    "name": "Summer Blockbuster Expectations",
+    "description": "Summer releases are expected to be big, fun, and entertaining rather than artistically ambitious. Critics evaluate these films on different criteria than awards season releases, often rewarding spectacle and entertainment value over depth.",
+    "howToUse": "• Summer releases are evaluated more leniently for entertainment value\n• Spectacle and fun can compensate for lack of depth\n• However, attempts at depth in summer releases often score better\n• Pure action/spectacle typically scores 50-75, elevated blockbusters can score 80+",
+    "typicalDirection": "Depends",
+    "typicalMagnitude": "lenient evaluation: spectacle-focused films score better than equivalent films in awards season",
+    "examples": ["Inception", "Mad Max: Fury Road", "The Dark Knight"],
+    "counterexamples": ["Transformers sequels", "Terminator: Genisys"],
+    "relatedPatterns": ["budget_tier_expectations", "release_season"]
+  },
+  {
+    "patternKey": "indie_festival_darling",
+    "name": "Indie Festival Darling",
+    "description": "Small-budget independent films that become festival darlings often receive outsized critical praise. Critics champion these films as counter-programming to studio fare, rewarding originality and artistic risk-taking.",
+    "howToUse": "• Apply boost of 10-25 points for indie festival breakouts\n• Originality and risk-taking highly valued\n• Micro to low budget with high concept scores best\n• Effect strongest for first-time or emerging filmmakers",
+    "typicalDirection": "Boost",
+    "typicalMagnitude": "medium to large (10-25 points)",
+    "examples": ["Everything Everywhere All at Once", "Lady Bird", "The Florida Project", "Beasts of the Southern Wild"],
+    "counterexamples": ["Some festival premieres that don't break out"],
+    "relatedPatterns": ["festival_premiere_boost", "low_budget_originality"]
+  },
+  {
+    "patternKey": "sequel_to_classic_curse",
+    "name": "Sequel to Classic Film Curse",
+    "description": "Sequels to films that became classics or cult favorites face immense pressure. Critics compare them directly to the original, and even good sequels often fall short of the original's score. However, sequels that meaningfully expand the story can succeed.",
+    "howToUse": "• Apply penalty of 10-30 points for sequels to highly-rated originals (85+)\n• Penalty stronger for decades-later sequels\n• Sequels that take risks or expand story can mitigate penalty\n• Exception: planned trilogies where sequel is part of larger vision",
+    "typicalDirection": "Penalty",
+    "typicalMagnitude": "medium to large (10-30 points)",
+    "examples": ["Blade Runner 2049", "Tron: Legacy", "Wall Street: Money Never Sleeps"],
+    "counterexamples": ["The Godfather Part II", "Toy Story 2", "Before Sunset"],
+    "relatedPatterns": ["late_franchise_fatigue", "nostalgia_fail"]
+  },
+  {
+    "patternKey": "documentary_hybrid",
+    "name": "Documentary and Docu-Drama Scoring",
+    "description": "Documentaries and docu-dramas are evaluated primarily on factual accuracy, social relevance, and storytelling craft. Critics are more forgiving of production values but demand substance. Social issue documentaries often score well.",
+    "howToUse": "• Documentaries scored on different criteria than narrative films\n• Social issue docs often score 70-95\n• Biographical docs score 60-85\n• Docu-dramas evaluated as both doc and drama",
+    "typicalDirection": "Depends",
+    "typicalMagnitude": "scored on different scale: social relevance and craft over spectacle",
+    "examples": ["13th", "Won't You Be My Neighbor?", "Free Solo", "RBG"],
+    "counterexamples": ["Conservative-leaning docs often score lower"],
+    "relatedPatterns": ["true_story_dramatization", "social_commentary_boost"]
+  },
+  {
+    "patternKey": "social_commentary_boost",
+    "name": "Social Commentary Boost",
+    "description": "Films that address social issues, especially timely ones, often receive critical praise. Critics value films that say something meaningful about society, race, class, or contemporary issues. However, heavy-handed messaging can backfire.",
+    "howToUse": "• Apply boost of 5-20 points for films with strong social commentary\n• Timely social issues score best\n• Subtle commentary outperforms heavy-handed messaging\n• Works across genres (horror, comedy, drama, sci-fi)",
+    "typicalDirection": "Boost",
+    "typicalMagnitude": "small to medium (5-20 points)",
+    "examples": ["Get Out", "Parasite", "The Big Short", "Sorry to Bother You"],
+    "counterexamples": ["Films with clumsy or preachy messaging"],
+    "relatedPatterns": ["elevated_genre", "indie_festival_darling"]
+  },
+  {
+    "patternKey": "streaming_originals_evaluation",
+    "name": "Streaming Original Film Evaluation",
+    "description": "Critics evaluate streaming originals similarly to theatrical releases, but there's often slightly less hype and urgency around reviews. Streaming films that would have been theatrical often score similarly, while films that feel made-for-streaming may be evaluated more harshly.",
+    "howToUse": "• Streaming originals scored on same criteria as theatrical\n• Prestige streaming films (Netflix awards contenders) score similarly to theatrical\n• Low-effort streaming content scores lower\n• Festival premieres that go to streaming score well",
+    "typicalDirection": "Depends",
+    "typicalMagnitude": "similar evaluation, but less hype can mean lower scores for mid-tier films",
+    "examples": ["Roma", "The Power of the Dog", "Marriage Story"],
+    "counterexamples": ["Many Netflix originals that feel formulaic"],
+    "relatedPatterns": ["release_type", "festival_premiere_boost"]
+  },
+  {
+    "patternKey": "biopic_oscar_bait",
+    "name": "Biopic Oscar Bait Pattern",
+    "description": "Biographical films, especially of historical figures or artists, are frequently positioned for awards consideration. Critics evaluate these for historical accuracy, performance quality, and whether the film adds new insight. Formulaic biopics score lower than innovative ones.",
+    "howToUse": "• Biopics typically score 60-85\n• Innovative approaches (non-linear, focused moments) score better\n• Formulaic cradle-to-grave biopics score lower\n• Strong central performance can elevate otherwise standard biopic",
+    "typicalDirection": "Boost",
+    "typicalMagnitude": "small to medium (5-15 points above equivalent fictional drama)",
+    "examples": ["The Theory of Everything", "The Imitation Game", "Bohemian Rhapsody"],
+    "counterexamples": ["J. Edgar", "All Eyez on Me"],
+    "relatedPatterns": ["awards_play", "true_story_dramatization"]
+  },
+  {
+    "patternKey": "war_film_gritty_realism",
+    "name": "War Film Gritty Realism",
+    "description": "War films are evaluated for authenticity, anti-war messaging, and avoidance of jingoism. Modern war films that emphasize the human cost and complexity of conflict score well, while simplistic patriotic films score lower.",
+    "howToUse": "• Modern anti-war or complex war films score 70-95\n• Simplistic patriotic war films score 40-65\n• Emphasis on human cost and moral complexity valued\n• Historical accuracy matters but artistic license accepted for message",
+    "typicalDirection": "Depends",
+    "typicalMagnitude": "complexity and anti-war messaging boost 15-25 points",
+    "examples": ["1917", "Dunkirk", "Apocalypse Now", "Platoon"],
+    "counterexamples": ["American Sniper", "13 Hours"],
+    "relatedPatterns": ["true_story_dramatization", "social_commentary_boost"]
+  },
+  {
+    "patternKey": "sci_fi_philosophical_depth",
+    "name": "Sci-Fi Philosophical Depth",
+    "description": "Science fiction films that explore philosophical questions and human themes score better than pure spectacle sci-fi. Critics value when sci-fi serves as allegory or commentary on contemporary issues rather than just futuristic action.",
+    "howToUse": "• Philosophical sci-fi scores 70-95\n• Pure spectacle sci-fi scores 50-75\n• Allegorical sci-fi (social commentary) scores best\n• Visual effects must serve story, not replace it",
+    "typicalDirection": "Boost",
+    "typicalMagnitude": "medium (15-25 points for philosophical depth)",
+    "examples": ["Arrival", "Ex Machina", "Her", "Interstellar"],
+    "counterexamples": ["Transformers sequels", "Independence Day: Resurgence"],
+    "relatedPatterns": ["elevated_genre", "social_commentary_boost"]
+  },
+  {
+    "patternKey": "musical_modern_revival",
+    "name": "Modern Musical Revival",
+    "description": "Modern musicals have seen a critical renaissance, especially when they combine traditional musical elements with contemporary storytelling or innovative staging. However, jukebox musicals and formulaic entries score lower.",
+    "howToUse": "• Innovative modern musicals score 70-90\n• Jukebox musicals score 50-75\n• Stage adaptations score better if they innovate cinematically\n• Original musicals often score better than adaptations",
+    "typicalDirection": "Boost",
+    "typicalMagnitude": "medium (10-20 points for innovative modern musicals)",
+    "examples": ["La La Land", "The Greatest Showman", "In the Heights"],
+    "counterexamples": ["Cats (2019)", "Mamma Mia! Here We Go Again"],
+    "relatedPatterns": ["original_vs_adaptation", "elevated_genre"]
+  },
+  {
+    "patternKey": "female_director_breakthrough",
+    "name": "Female Director Critical Recognition",
+    "description": "Films directed by women, especially in genres typically dominated by men, have received increased critical attention and often favorable reviews. Critics increasingly champion diverse voices and perspectives.",
+    "howToUse": "• Recent trend (2010s+) shows boost for female-directed films\n• Effect stronger for first-time or breakthrough directors\n• Genre diversity (women directing action/sci-fi) particularly noted\n• Works across budget tiers",
+    "typicalDirection": "Boost",
+    "typicalMagnitude": "small to medium (5-15 points, especially in male-dominated genres)",
+    "examples": ["Wonder Woman", "Nomadland", "Little Women (2019)", "The Hurt Locker"],
+    "counterexamples": ["Some poorly received films regardless of director gender"],
+    "relatedPatterns": ["auteur_prestige_boost", "indie_festival_darling"]
+  },
+  {
+    "patternKey": "found_footage_novelty_fade",
+    "name": "Found Footage Novelty Fade",
+    "description": "Found footage films had a novelty boost in the early 2000s, but the format has become tired. Modern found footage films face skepticism unless they bring genuine innovation or strong execution.",
+    "howToUse": "• Early found footage (2000s) had novelty boost\n• Modern found footage (2010s+) faces 10-20 point penalty\n• Exception: innovative execution or new angle\n• Quality execution can overcome format fatigue",
+    "typicalDirection": "Penalty",
+    "typicalMagnitude": "small to medium (10-20 points for post-2010 found footage)",
+    "examples": ["Paranormal Activity (2007)", "The Blair Witch Project"],
+    "counterexamples": ["Chronicle", "Trollhunter"],
+    "relatedPatterns": ["horror_genre_ceiling", "format_fatigue"]
+  },
+  {
+    "patternKey": "christmas_holiday_release",
+    "name": "Holiday Release Expectations",
+    "description": "Holiday season releases are often positioned for awards and family viewing. Critics expect either prestige dramas or quality family entertainment. Formulaic holiday fare scores lower than innovative holiday releases.",
+    "howToUse": "• Holiday releases are evaluated for prestige or family quality\n• Prestige dramas score 70-95\n• Quality family films score 60-80\n• Formulaic holiday comedies score 40-60\n• Awards contenders benefit from holiday positioning",
+    "typicalDirection": "Depends",
+    "typicalMagnitude": "prestige films benefit from holiday positioning (5-10 points)",
+    "examples": ["Little Women (2019)", "The Favourite", "Jumanji: Welcome to the Jungle"],
+    "counterexamples": ["Christmas with the Kranks", "Fred Claus"],
+    "relatedPatterns": ["awards_play", "animated_family_boost"]
+  },
+  {
+    "patternKey": "ensemble_cast_prestige",
+    "name": "Ensemble Cast Prestige",
+    "description": "Films with star-studded ensemble casts, especially in dramas, often receive favorable critical attention. However, critics evaluate whether the ensemble serves the story or feels like star-collecting. Quality ensemble work scores well.",
+    "howToUse": "• Ensemble dramas score 5-15 points better than equivalent single-lead films\n• Effect stronger when ensemble serves story\n• Awards season ensemble films benefit most\n• Quality of ensemble work matters more than star power alone",
+    "typicalDirection": "Boost",
+    "typicalMagnitude": "small to medium (5-15 points)",
+    "examples": ["The Grand Budapest Hotel", "The Royal Tenenbaums", "Ocean's Eleven"],
+    "counterexamples": ["Valentine's Day", "New Year's Eve"],
+    "relatedPatterns": ["awards_play", "auteur_prestige_boost"]
+  },
+  {
+    "patternKey": "low_budget_high_concept",
+    "name": "Low Budget High Concept Success",
+    "description": "Low-budget films with strong high concepts often outperform their budget tier. Critics reward creativity and originality when resources are limited. A compelling idea executed well can score as high as much more expensive films.",
+    "howToUse": "• Micro/Low budget films with strong concepts can score 70-90\n• High concept compensates for production values\n• Originality highly valued at low budget tiers\n• Execution matters more than polish",
+    "typicalDirection": "Boost",
+    "typicalMagnitude": "large (20-30 points above typical budget tier expectations)",
+    "examples": ["Paranormal Activity", "The Blair Witch Project", "Primer", "Coherence"],
+    "counterexamples": ["Low-budget films without strong concepts"],
+    "relatedPatterns": ["indie_festival_darling", "original_vs_adaptation"]
+  }
+]
+
+

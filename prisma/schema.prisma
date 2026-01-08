@@ -1,0 +1,133 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Movie {
+  id                    String   @id @default(cuid())
+  title                 String
+  year                  Int
+  posterUrl             String?
+  rtScore               Int      @map("rt_score") // 0-100
+  genres                String   // JSON array stored as string
+  runtimeMinutes        Int?     @map("runtime_minutes")
+  mpaaRating            String?  @map("mpaa_rating")
+  directorName          String   @map("director_name")
+  directorTrackRecord   String?  @map("director_track_record")
+  
+  // Franchise / IP signals
+  ipType                String   @map("ip_type") // Original, Adaptation-Book, etc.
+  franchiseName         String?  @map("franchise_name")
+  franchiseEntryNumber  Int?     @map("franchise_entry_number")
+  basedOn               String?  @map("based_on")
+  cinematicUniverse     String?  @map("cinematic_universe")
+  isAnimation           Boolean  @default(false) @map("is_animation")
+  isLiveAction          Boolean  @default(true) @map("is_live_action")
+  isFamilyFriendly      Boolean  @default(false) @map("is_family_friendly")
+  
+  // Production/market context
+  studio                String?
+  budgetTier            String   @map("budget_tier") // Micro, Low, Mid, Big
+  releaseType           String   @map("release_type") // Wide, Limited, Streaming
+  releaseSeason         String   @map("release_season") // Winter, Spring, Summer, Fall, Holiday
+  awardsPlay            Boolean  @default(false) @map("awards_play")
+  festivalPremiere      String?  @map("festival_premiere")
+  criticBaitSignals     String   @map("critic_bait_signals") // JSON array stored as string
+  
+  // Explanations
+  expectationsSummary   String   @map("expectations_summary")
+  receptionSummary      String   @map("reception_summary")
+  keySignals            String   @map("key_signals") // JSON array of pattern keys
+  
+  attempts              Attempt[]
+  
+  @@map("movies")
+}
+
+model Attempt {
+  id                      String   @id @default(cuid())
+  createdAt               DateTime @default(now()) @map("created_at")
+  movieId                 String   @map("movie_id")
+  actualScore             Int      @map("actual_score")
+  oneSentenceJustification String  @map("one_sentence_justification")
+  
+  // Band-based prediction fields
+  selectedBandLow         Int?     @map("selected_band_low")
+  selectedBandHigh        Int?     @map("selected_band_high")
+  thresholdCorrect        Int?     @map("threshold_correct")
+  thresholdTotal          Int?     @map("threshold_total")
+  
+  // Legacy fields (nullable for backwards compatibility)
+  guessedScore            Int?     @map("guessed_score") // 0-100
+  absoluteError           Int?     @map("absolute_error")
+  signedError             Int?     @map("signed_error") // guessed - actual
+  confidence              Int?     // 0-100
+  
+  movie                   Movie    @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  thresholds              AttemptThreshold[]
+  
+  @@map("attempts")
+}
+
+model AttemptThreshold {
+  id              String   @id @default(cuid())
+  attemptId       String   @map("attempt_id")
+  threshold       Int      // Score threshold (e.g., 80 means "RT >= 80?")
+  predictedYes    Boolean  @map("predicted_yes")
+  actualYes       Boolean  @map("actual_yes")
+  correct         Boolean
+  
+  attempt         Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  
+  @@map("attempt_thresholds")
+}
+
+model Dossier {
+  id              String   @id @default(cuid())
+  createdAt       DateTime @default(now()) @map("created_at")
+  structuredFields String  @map("structured_fields") // JSON
+  dossierText     String   @map("dossier_text")
+  
+  runs            DossierRun[]
+  
+  @@map("dossiers")
+}
+
+model DossierRun {
+  id              String   @id @default(cuid())
+  createdAt       DateTime @default(now()) @map("created_at")
+  dossierId       String   @map("dossier_id")
+  triggeredPatterns String @map("triggered_patterns") // JSON array of pattern matches with evidence
+  predictedPoint  Int      @map("predicted_point")
+  predictedLow    Int      @map("predicted_low")
+  predictedHigh   Int      @map("predicted_high")
+  topDrivers      String   @map("top_drivers") // JSON array
+  counterfactuals String   @map("counterfactuals") // JSON array
+  
+  dossier         Dossier  @relation(fields: [dossierId], references: [id], onDelete: Cascade)
+  
+  @@map("dossier_runs")
+}
+
+model PatternLibrary {
+  id                String   @id @default(cuid())
+  patternKey        String   @unique @map("pattern_key")
+  name              String
+  description       String
+  howToUse          String   @map("how_to_use") // Bulleted text
+  typicalDirection  String   @map("typical_direction") // Boost, Penalty, Depends
+  typicalMagnitude  String   @map("typical_magnitude")
+  examples          String   // JSON array of movie titles
+  counterexamples   String   // JSON array of movie titles
+  relatedPatterns   String   @map("related_patterns") // JSON array of pattern_keys
+  
+  @@map("pattern_library")
+}
+
