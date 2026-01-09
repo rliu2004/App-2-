@@ -162,6 +162,35 @@ npm run db:seed
 npm run dev
 ```
 
+### Reseeding Database (Clean Reset)
+
+**Important:** Stop the dev server (`npm run dev`) before reseeding to avoid database locking issues.
+
+To completely reset and reseed the database:
+
+```bash
+# 1. Stop the dev server (Ctrl+C if running)
+
+# 2. Delete the existing database
+rm prisma/dev.db
+# Windows PowerShell: Remove-Item prisma/dev.db
+# Or manually delete: prisma/dev.db
+
+# 3. Run migrations to recreate the schema
+npm run db:migrate
+
+# 4. Seed with fresh data
+npm run db:seed
+
+# 5. Rebuild ML dataset artifact (after reseeding)
+npx tsx ml/build_dataset.ts
+
+# 6. Restart the dev server
+npm run dev
+```
+
+**Note:** The current seed file (`data/movies_seed.json`) contains 25 movies. To restore the full ~120-movie dataset, restore the original seed file from backup or version control before running the reseed commands above.
+
 ## Database Schema
 
 ### Movies

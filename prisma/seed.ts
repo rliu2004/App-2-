@@ -24,22 +24,46 @@ async function retryOperation<T>(operation: () => Promise<T>, maxRetries = 3, de
 async function main() {
   console.log('Seeding database...');
 
-  // Enable WAL mode
+  // Enable WAL mode (use unsafe to handle result)
   try {
-    await prisma.$executeRaw`PRAGMA journal_mode=WAL;`;
+    await prisma.$executeRawUnsafe('PRAGMA journal_mode=WAL;');
     console.log('WAL mode enabled');
   } catch (error) {
     console.warn('Could not enable WAL mode:', error);
   }
 
-  // Clear existing data with retry
+  // Clear existing data with retry (only if tables exist)
   await retryOperation(async () => {
-    await prisma.attemptThreshold.deleteMany();
-    await prisma.attempt.deleteMany();
-    await prisma.dossierRun.deleteMany();
-    await prisma.dossier.deleteMany();
-    await prisma.movie.deleteMany();
-    await prisma.patternLibrary.deleteMany();
+    try {
+      await prisma.attemptThreshold.deleteMany();
+    } catch (e: any) {
+      if (!e.message?.includes('does not exist')) throw e;
+    }
+    try {
+      await prisma.attempt.deleteMany();
+    } catch (e: any) {
+      if (!e.message?.includes('does not exist')) throw e;
+    }
+    try {
+      await prisma.dossierRun.deleteMany();
+    } catch (e: any) {
+      if (!e.message?.includes('does not exist')) throw e;
+    }
+    try {
+      await prisma.dossier.deleteMany();
+    } catch (e: any) {
+      if (!e.message?.includes('does not exist')) throw e;
+    }
+    try {
+      await prisma.movie.deleteMany();
+    } catch (e: any) {
+      if (!e.message?.includes('does not exist')) throw e;
+    }
+    try {
+      await prisma.patternLibrary.deleteMany();
+    } catch (e: any) {
+      if (!e.message?.includes('does not exist')) throw e;
+    }
   });
 
   // Seed Patterns
@@ -83,10 +107,97 @@ async function main() {
   const moviesPath = path.join(process.cwd(), 'data', 'movies_seed.json');
   const moviesData = JSON.parse(fs.readFileSync(moviesPath, 'utf-8'));
 
+  // Load extra movies if present
+  const extraMoviesPath = path.join(process.cwd(), 'data', 'movies_seed_extra.json');
+  let extraMoviesData: any[] = [];
+  if (fs.existsSync(extraMoviesPath)) {
+    try {
+      extraMoviesData = JSON.parse(fs.readFileSync(extraMoviesPath, 'utf-8'));
+      console.log(`Loaded ${extraMoviesData.length} extra movies from movies_seed_extra.json`);
+    } catch (error) {
+      console.warn(`Warning: Could not load movies_seed_extra.json: ${error}`);
+    }
+  }
+
+  // Normalize extra movies to match schema
+  const normalizedExtraMovies = extraMoviesData.map((movie) => {
+    // Detect animation from genres
+    const isAnimation = movie.genres?.some((g: string) => 
+      g.toLowerCase().includes('animation') || g.toLowerCase().includes('animated')
+    ) || false;
+
+    // Normalize budget tier: "High" -> "Big", "Medium" -> "Mid"
+    let budgetTier = movie.budgetTier;
+    if (budgetTier === 'High') budgetTier = 'Big';
+    else if (budgetTier === 'Medium') budgetTier = 'Mid';
+    else if (!budgetTier) budgetTier = 'Mid'; // default
+
+    // Normalize festival premiere: boolean -> string | null
+    let festivalPremiere: string | null = null;
+    if (movie.festivalPremiere === true) {
+      // Set to generic "Festival" if true but no specific festival name
+      festivalPremiere = 'Festival';
+    } else if (typeof movie.festivalPremiere === 'string') {
+      festivalPremiere = movie.festivalPremiere;
+    }
+
+    // Map entryNumber to franchiseEntryNumber
+    const franchiseEntryNumber = movie.entryNumber || movie.franchiseEntryNumber || null;
+
+    // Normalize ipType (handle variations)
+    let ipType = movie.ipType;
+    if (ipType === 'Spinoff') {
+      ipType = 'SpinOff'; // Match schema format
+    } else if (!ipType) {
+      ipType = 'Original'; // default
+    }
+
+    // Detect isFamilyFriendly from genres
+    const isFamilyFriendly = movie.genres?.some((g: string) => 
+      g.toLowerCase().includes('family') || g.toLowerCase().includes('children')
+    ) || false;
+
+    return {
+      title: movie.title,
+      year: movie.year,
+      posterUrl: movie.posterUrl || null,
+      rtScore: movie.rtScore,
+      genres: movie.genres || [],
+      runtimeMinutes: movie.runtimeMinutes || null,
+      mpaaRating: movie.mpaaRating || null,
+      directorName: movie.directorName || 'Unknown',
+      directorTrackRecord: movie.directorTrackRecord || null,
+      ipType: ipType,
+      franchiseName: movie.franchiseName || null,
+      franchiseEntryNumber: franchiseEntryNumber,
+      basedOn: movie.basedOn || null,
+      cinematicUniverse: movie.cinematicUniverse || null,
+      isAnimation: isAnimation,
+      isLiveAction: !isAnimation, // Opposite of animation
+      isFamilyFriendly: isFamilyFriendly,
+      studio: movie.studio || null,
+      budgetTier: budgetTier,
+      releaseType: movie.releaseType || 'Wide',
+      releaseSeason: movie.releaseSeason || 'Fall',
+      awardsPlay: movie.awardsPlay || false,
+      festivalPremiere: festivalPremiere,
+      criticBaitSignals: movie.criticBaitSignals || [],
+      expectationsSummary: movie.expectationsSummary || '',
+      receptionSummary: movie.receptionSummary || '',
+      keySignals: movie.keySignals || [],
+    };
+  });
+
+  // Merge both datasets
+  const allMovies = [...moviesData, ...normalizedExtraMovies];
+  console.log(`Total movies to seed: ${allMovies.length} (${moviesData.length} base + ${normalizedExtraMovies.length} extra)`);
+
   let moviesCreated = 0;
-  for (const movie of moviesData) {
+  let moviesUpdated = 0;
+
+  for (const movie of allMovies) {
     await retryOperation(async () => {
-      // Use upsert to prevent duplicates based on title+year
+      // Use title+year as stable unique key (idempotent - safe to re-run)
       const existing = await prisma.movie.findFirst({
         where: {
           title: movie.title,
@@ -94,36 +205,48 @@ async function main() {
         },
       });
 
-      if (!existing) {
+      const movieData = {
+        posterUrl: movie.posterUrl ?? null,
+        rtScore: movie.rtScore,
+        genres: JSON.stringify(movie.genres),
+        runtimeMinutes: movie.runtimeMinutes ?? null,
+        mpaaRating: movie.mpaaRating ?? null,
+        directorName: movie.directorName,
+        directorTrackRecord: movie.directorTrackRecord ?? null,
+        ipType: movie.ipType,
+        franchiseName: movie.franchiseName ?? null,
+        franchiseEntryNumber: movie.franchiseEntryNumber ?? null,
+        basedOn: movie.basedOn ?? null,
+        cinematicUniverse: movie.cinematicUniverse ?? null,
+        isAnimation: movie.isAnimation ?? false,
+        isLiveAction: movie.isLiveAction ?? true,
+        isFamilyFriendly: movie.isFamilyFriendly ?? false,
+        studio: movie.studio ?? null,
+        budgetTier: movie.budgetTier,
+        releaseType: movie.releaseType,
+        releaseSeason: movie.releaseSeason,
+        awardsPlay: movie.awardsPlay ?? false,
+        festivalPremiere: movie.festivalPremiere ?? null,
+        criticBaitSignals: JSON.stringify(movie.criticBaitSignals || []),
+        expectationsSummary: movie.expectationsSummary || '',
+        receptionSummary: movie.receptionSummary || '',
+        keySignals: JSON.stringify(movie.keySignals || []),
+      };
+
+      if (existing) {
+        // Update existing record (idempotent - safe to re-run)
+        await prisma.movie.update({
+          where: { id: existing.id },
+          data: movieData,
+        });
+        moviesUpdated++;
+      } else {
+        // Create new record
         await prisma.movie.create({
           data: {
             title: movie.title,
             year: movie.year,
-            posterUrl: movie.posterUrl,
-            rtScore: movie.rtScore,
-            genres: JSON.stringify(movie.genres),
-            runtimeMinutes: movie.runtimeMinutes,
-            mpaaRating: movie.mpaaRating,
-            directorName: movie.directorName,
-            directorTrackRecord: movie.directorTrackRecord,
-            ipType: movie.ipType,
-            franchiseName: movie.franchiseName,
-            franchiseEntryNumber: movie.franchiseEntryNumber,
-            basedOn: movie.basedOn,
-            cinematicUniverse: movie.cinematicUniverse,
-            isAnimation: movie.isAnimation,
-            isLiveAction: movie.isLiveAction,
-            isFamilyFriendly: movie.isFamilyFriendly,
-            studio: movie.studio,
-            budgetTier: movie.budgetTier,
-            releaseType: movie.releaseType,
-            releaseSeason: movie.releaseSeason,
-            awardsPlay: movie.awardsPlay,
-            festivalPremiere: movie.festivalPremiere,
-            criticBaitSignals: JSON.stringify(movie.criticBaitSignals || []),
-            expectationsSummary: movie.expectationsSummary,
-            receptionSummary: movie.receptionSummary,
-            keySignals: JSON.stringify(movie.keySignals || []),
+            ...movieData,
           },
         });
         moviesCreated++;
@@ -131,7 +254,8 @@ async function main() {
     });
   }
 
-  console.log(`Seeded ${moviesCreated} movies (${moviesData.length - moviesCreated} already existed)`);
+  console.log(`Seeded ${moviesCreated} new movies, updated ${moviesUpdated} existing movies`);
+  console.log(`Total: ${moviesCreated + moviesUpdated} movies processed`);
   console.log('Seeding complete!');
 }
 
