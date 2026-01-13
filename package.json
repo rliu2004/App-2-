@@ -10,7 +10,11 @@
     "lint": "next lint",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
-    "db:seed": "tsx prisma/seed.ts"
+    "db:seed": "tsx prisma/seed_v2.ts",
+    "db:seed:legacy": "tsx prisma/seed.ts",
+    "ml:build-dataset": "tsx ml/build_dataset_v2.ts",
+    "ml:train": "python ml/train_v2.py",
+    "ml:create-run": "tsx scripts/create_model_run.ts"
   },
   "dependencies": {
     "@prisma/client": "^5.7.1",

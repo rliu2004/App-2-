@@ -15,6 +15,39 @@ type PatternMatch = {
   magnitude: string;
 };
 
+type LearnedPrediction = {
+  enabled: boolean;
+  available: boolean;
+  reason?: string;
+  thresholds: Record<string, number>;
+  band: {
+    low: number;
+    high: number;
+    pointEstimate?: number;
+  };
+  pointEstimate?: number;
+};
+
+type ReasoningDriver = {
+  feature: string;
+  contribution: number;
+  explanation: string;
+};
+
+type ReasoningResult = {
+  positiveDrivers: ReasoningDriver[];
+  negativeDrivers: ReasoningDriver[];
+  summaryText: string;
+  threshold: number;
+  probability: number;
+};
+
+type ReasoningStatus = {
+  enabled: boolean;
+  available: boolean;
+  reason?: string;
+};
+
 type ClassifyResult = {
   patterns: PatternMatch[];
   scoreRange: {
@@ -24,6 +57,9 @@ type ClassifyResult = {
   };
   topDrivers: string[];
   counterfactuals: string[];
+  learnedPrediction?: LearnedPrediction;
+  reasoning?: ReasoningResult;
+  reasoningStatus?: ReasoningStatus;
 };
 
 export default function ClassifyPage() {
@@ -51,6 +87,23 @@ export default function ClassifyPage() {
   const [signalInput, setSignalInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<ClassifyResult | null>(null);
+  const [viewMode, setViewMode] = useState<'heuristic' | 'learned' | 'compare'>('heuristic');
+
+  // Reset view mode when result changes
+  const handleResultChange = (newResult: ClassifyResult | null) => {
+    setResult(newResult);
+    // Auto-set view mode based on available data
+    if (newResult?.learnedPrediction?.enabled && newResult.learnedPrediction?.available) {
+      // If learned model is available, default to 'compare' to show both
+      setViewMode('compare');
+    } else if (newResult?.learnedPrediction?.enabled && !newResult.learnedPrediction?.available) {
+      // If flag is on but artifact is missing, show heuristic only
+      setViewMode('heuristic');
+    } else {
+      // Otherwise, default to heuristic
+      setViewMode('heuristic');
+    }
+  };
 
   const addGenre = () => {
     if (genreInput.trim() && !structured.genres.includes(genreInput.trim())) {
@@ -74,6 +127,47 @@ export default function ClassifyPage() {
     setStructured({ ...structured, critic_bait_signals: structured.critic_bait_signals.filter(s => s !== signal) });
   };
 
+  // Compute confidence level from threshold probabilities (entropy-based)
+  const getConfidenceLevel = (thresholds: Record<string, number>): 'High' | 'Medium' | 'Low' => {
+    const probs = Object.values(thresholds);
+    if (probs.length === 0) return 'Low';
+    
+    // Compute entropy: lower entropy = higher confidence
+    let entropy = 0;
+    for (const p of probs) {
+      if (p > 0 && p < 1) {
+        entropy -= p * Math.log2(p) + (1 - p) * Math.log2(1 - p);
+      }
+    }
+    entropy = entropy / probs.length;
+    
+    // Normalize to 0-1 scale (max entropy for binary is 1)
+    const normalizedEntropy = entropy / 1.0;
+    
+    if (normalizedEntropy < 0.3) return 'High';
+    if (normalizedEntropy < 0.6) return 'Medium';
+    return 'Low';
+  };
+
+  // Determine which band has highest implied probability
+  const getPrimaryBand = (band: { low: number; high: number }, thresholds: Record<string, number>): string => {
+    // Find threshold closest to band center
+    const center = (band.low + band.high) / 2;
+    let closestThreshold = 50;
+    let minDiff = Infinity;
+    
+    for (const [threshStr, prob] of Object.entries(thresholds)) {
+      const thresh = parseInt(threshStr, 10);
+      const diff = Math.abs(thresh - center);
+      if (diff < minDiff && prob >= 0.5) {
+        minDiff = diff;
+        closestThreshold = thresh;
+      }
+    }
+    
+    return `${closestThreshold}+`;
+  };
+
   const handleAnalyze = async () => {
     setLoading(true);
     setResult(null);
@@ -87,7 +181,7 @@ export default function ClassifyPage() {
         }),
       });
       const data = await res.json();
-      setResult(data);
+      handleResultChange(data);
     } catch (error) {
       console.error('Error classifying:', error);
     } finally {
@@ -118,7 +212,24 @@ export default function ClassifyPage() {
       </nav>
 
       <main className="max-w-7xl mx-auto px-6 py-8">
-        <h2 className="text-3xl font-bold mb-6">Movie Dossier Classifier</h2>
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-3xl font-bold">Movie Dossier Classifier</h2>
+          {/* Dev mode: Show feature flag status (subtle indicator) */}
+          {result && (result.learnedPrediction?.enabled || result.reasoningStatus?.enabled) && (
+            <div className="text-xs text-gray-400 space-y-1">
+              {(result.learnedPrediction?.enabled || result.reasoningStatus?.enabled) && (
+                <div className="flex items-center gap-2">
+                  {result.learnedPrediction?.enabled && (
+                    <span className={`w-2 h-2 rounded-full ${result.learnedPrediction.available ? 'bg-green-500' : 'bg-yellow-500'}`} title="USE_LEARNED_MODEL" />
+                  )}
+                  {result.reasoningStatus?.enabled && (
+                    <span className={`w-2 h-2 rounded-full ${result.reasoningStatus.available ? 'bg-green-500' : 'bg-yellow-500'}`} title="USE_LEARNED_REASONING" />
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
           {/* Structured Fields */}
@@ -381,21 +492,141 @@ export default function ClassifyPage() {
           </button>
         </div>
 
+        {/* View Mode Toggle (only show if learned model is enabled and available) */}
+        {result && result.learnedPrediction?.enabled && result.learnedPrediction?.available && (
+          <div className="bg-white rounded-lg shadow p-4 mb-6">
+            <div className="flex items-center gap-4">
+              <span className="text-sm font-medium text-gray-700">View Mode:</span>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setViewMode('heuristic')}
+                  className={`px-4 py-2 rounded text-sm font-medium ${
+                    viewMode === 'heuristic'
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                  }`}
+                >
+                  Heuristic Only
+                </button>
+                <button
+                  onClick={() => setViewMode('learned')}
+                  className={`px-4 py-2 rounded text-sm font-medium ${
+                    viewMode === 'learned'
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                  }`}
+                >
+                  Learned Only
+                </button>
+                <button
+                  onClick={() => setViewMode('compare')}
+                  className={`px-4 py-2 rounded text-sm font-medium ${
+                    viewMode === 'compare'
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                  }`}
+                >
+                  Compare
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Results */}
         {result && (
           <div className="bg-white rounded-lg shadow p-6 space-y-6">
             <h3 className="text-2xl font-bold">Analysis Results</h3>
 
-            {/* Score Range */}
-            <div className="border-b pb-4">
-              <h4 className="font-semibold mb-2">Predicted RT Score Range</h4>
-              <div className="flex items-center gap-4">
-                <div className="text-3xl font-bold text-blue-600">{result.scoreRange.point}</div>
-                <div className="text-gray-600">
-                  Range: {result.scoreRange.low} - {result.scoreRange.high}
+            {/* Heuristic Score Range (show when viewMode is 'heuristic' or 'compare') */}
+            {(viewMode === 'heuristic' || viewMode === 'compare') && (
+              <div className="border-b pb-4">
+                <h4 className="font-semibold mb-2">Heuristic Prediction</h4>
+                <div className="flex items-center gap-4">
+                  <div className="text-3xl font-bold text-blue-600">{result.scoreRange.point}</div>
+                  <div className="text-gray-600">
+                    Range: {result.scoreRange.low} - {result.scoreRange.high}
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
+
+            {/* Learned Model Prediction (show when viewMode is 'learned' or 'compare') */}
+            {result.learnedPrediction?.enabled && (viewMode === 'learned' || viewMode === 'compare') && (
+              <div className="border-b pb-4">
+                <h4 className="font-semibold mb-2 flex items-center gap-2">
+                  <span>Learned Model (Kalshi)</span>
+                  {result.learnedPrediction.available && (
+                    <span className="text-xs px-2 py-1 bg-green-100 text-green-800 rounded">
+                      {getConfidenceLevel(result.learnedPrediction.thresholds)} Confidence
+                    </span>
+                  )}
+                </h4>
+                
+                {result.learnedPrediction.available ? (
+                  <div className="space-y-4">
+                    {/* Predicted Band */}
+                    <div>
+                      <div className="flex items-center gap-4 mb-2">
+                        <div className="text-3xl font-bold text-purple-600">
+                          {result.learnedPrediction.band.low} - {result.learnedPrediction.band.high}
+                        </div>
+                        {result.learnedPrediction.pointEstimate && (
+                          <div className="text-gray-600">
+                            Point Estimate: {result.learnedPrediction.pointEstimate}
+                          </div>
+                        )}
+                      </div>
+                      <div className="text-sm text-gray-600">
+                        Primary Band: {getPrimaryBand(result.learnedPrediction.band, result.learnedPrediction.thresholds)}
+                      </div>
+                    </div>
+
+                    {/* Threshold Probabilities Table */}
+                    <div>
+                      <h5 className="font-medium mb-2">Threshold Probabilities</h5>
+                      <div className="overflow-x-auto">
+                        <table className="min-w-full border border-gray-200">
+                          <thead className="bg-gray-50">
+                            <tr>
+                              <th className="px-4 py-2 text-left text-sm font-medium text-gray-700 border-b">Threshold</th>
+                              <th className="px-4 py-2 text-left text-sm font-medium text-gray-700 border-b">Probability</th>
+                              <th className="px-4 py-2 text-left text-sm font-medium text-gray-700 border-b">Visual</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {Object.entries(result.learnedPrediction.thresholds)
+                              .sort(([a], [b]) => parseInt(b, 10) - parseInt(a, 10))
+                              .map(([threshold, prob]) => (
+                                <tr key={threshold} className="border-b">
+                                  <td className="px-4 py-2 text-sm font-medium">≥ {threshold}</td>
+                                  <td className="px-4 py-2 text-sm">{(prob * 100).toFixed(1)}%</td>
+                                  <td className="px-4 py-2">
+                                    <div className="w-full bg-gray-200 rounded-full h-2">
+                                      <div
+                                        className={`h-2 rounded-full ${
+                                          prob >= 0.7 ? 'bg-green-500' : prob >= 0.5 ? 'bg-yellow-500' : 'bg-red-500'
+                                        }`}
+                                        style={{ width: `${prob * 100}%` }}
+                                      />
+                                    </div>
+                                  </td>
+                                </tr>
+                              ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="bg-yellow-50 border border-yellow-200 rounded p-3">
+                    <p className="text-sm text-yellow-800">
+                      <strong>Warning:</strong> {result.learnedPrediction.reason || 'Learned model unavailable'}
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Top Drivers */}
             <div>
@@ -455,6 +686,61 @@ export default function ClassifyPage() {
                 ))}
               </div>
             </div>
+
+            {/* Reasoning Panel (show when USE_LEARNED_REASONING is enabled) */}
+            {result.reasoningStatus?.enabled && (
+              <div className="border-t pt-4">
+                <h4 className="font-semibold mb-3">Why This Prediction</h4>
+                
+                {result.reasoningStatus.available && result.reasoning ? (
+                  <div className="space-y-4">
+                    {/* Summary Text */}
+                    <div className="bg-blue-50 border border-blue-200 rounded p-4">
+                      <p className="text-sm text-blue-900">{result.reasoning.summaryText}</p>
+                    </div>
+
+                    {/* Positive Drivers */}
+                    {result.reasoning.positiveDrivers && result.reasoning.positiveDrivers.length > 0 && (
+                      <div>
+                        <h5 className="font-medium mb-2 text-green-700">Positive Drivers</h5>
+                        <ul className="list-disc list-inside space-y-1">
+                          {result.reasoning.positiveDrivers.map((driver, idx) => (
+                            <li key={idx} className="text-sm text-gray-700">
+                              <strong>{driver.explanation}:</strong> +{driver.contribution.toFixed(3)}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {/* Negative Drivers */}
+                    {result.reasoning.negativeDrivers && result.reasoning.negativeDrivers.length > 0 && (
+                      <div>
+                        <h5 className="font-medium mb-2 text-red-700">Negative Drivers</h5>
+                        <ul className="list-disc list-inside space-y-1">
+                          {result.reasoning.negativeDrivers.map((driver, idx) => (
+                            <li key={idx} className="text-sm text-gray-700">
+                              <strong>{driver.explanation}:</strong> {driver.contribution.toFixed(3)}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {/* Threshold Info */}
+                    <div className="text-xs text-gray-500">
+                      Threshold: ≥{result.reasoning.threshold} (Probability: {(result.reasoning.probability * 100).toFixed(1)}%)
+                    </div>
+                  </div>
+                ) : (
+                  <div className="bg-yellow-50 border border-yellow-200 rounded p-3">
+                    <p className="text-sm text-yellow-800">
+                      <strong>Info:</strong> {result.reasoningStatus.reason || 'Reasoning unavailable'}
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Counterfactuals */}
             <div>

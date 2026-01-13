@@ -10,67 +10,156 @@ datasource db {
   url      = "file:./dev.db"
 }
 
+// Core movie model with pre-release fields
 model Movie {
-  id                    String   @id @default(cuid())
-  title                 String
-  year                  Int
-  posterUrl             String?
-  rtScore               Int      @map("rt_score") // 0-100
-  genres                String   // JSON array stored as string
-  runtimeMinutes        Int?     @map("runtime_minutes")
-  mpaaRating            String?  @map("mpaa_rating")
-  directorName          String   @map("director_name")
-  directorTrackRecord   String?  @map("director_track_record")
+  id                String   @id @default(cuid())
+  title             String
+  releaseDate       DateTime? @map("release_date")
+  studio            String?
+  distributionType  String?  @map("distribution_type") // Wide, Limited, Streaming
+  genres            String   @default("[]") // JSON array stored as string
+  ipType            String   @default("Original") @map("ip_type") // Original, Adaptation-Book, Adaptation-Game, etc.
+  franchiseId       String?  @map("franchise_id")
+  sequelNumber      Int?     @map("sequel_number")
+  festivalPremiere  String?  @map("festival_premiere") // NONE, SUNDANCE, CANNES, VENICE, TORONTO, SXSW, BERLIN, OTHER
+  awardsPlaySignals Boolean  @default(false) @map("awards_play_signals")
+  rating            String?  // MPAA rating
+  runtime           Int?     // minutes
+  status            String   @default("UPCOMING") // HISTORICAL, UPCOMING, RELEASED_LABELED
   
-  // Franchise / IP signals
-  ipType                String   @map("ip_type") // Original, Adaptation-Book, etc.
-  franchiseName         String?  @map("franchise_name")
-  franchiseEntryNumber  Int?     @map("franchise_entry_number")
-  basedOn               String?  @map("based_on")
-  cinematicUniverse     String?  @map("cinematic_universe")
-  isAnimation           Boolean  @default(false) @map("is_animation")
-  isLiveAction          Boolean  @default(true) @map("is_live_action")
-  isFamilyFriendly      Boolean  @default(false) @map("is_family_friendly")
+  // Legacy fields (for migration compatibility - these exist in old DB)
+  year              Int?     // Keep for backward compatibility
+  posterUrl         String?  @map("poster_url")
+  rtScore           Int?     @map("rt_score") // Historical movies only
+  directorName      String?  @map("director_name")
+  directorTrackRecord String? @map("director_track_record")
+  budgetTier        String?  @map("budget_tier")
+  releaseType       String?  @map("release_type")
+  releaseSeason     String?  @map("release_season")
+  isAnimation       Boolean? @default(false) @map("is_animation")
+  isLiveAction      Boolean? @default(true) @map("is_live_action")
+  isFamilyFriendly  Boolean? @default(false) @map("is_family_friendly")
+  mpaaRating        String?  @map("mpaa_rating")
+  runtimeMinutes    Int?     @map("runtime_minutes")
+  awardsPlay        Boolean? @default(false) @map("awards_play")
+  criticBaitSignals String?  @map("critic_bait_signals")
+  expectationsSummary String? @map("expectations_summary")
+  receptionSummary  String?  @map("reception_summary")
+  keySignals        String?  @map("key_signals")
+  basedOn           String?  @map("based_on")
+  cinematicUniverse String?  @map("cinematic_universe")
+  franchiseName     String?  @map("franchise_name")
+  franchiseEntryNumber Int?  @map("franchise_entry_number")
   
-  // Production/market context
-  studio                String?
-  budgetTier            String   @map("budget_tier") // Micro, Low, Mid, Big
-  releaseType           String   @map("release_type") // Wide, Limited, Streaming
-  releaseSeason         String   @map("release_season") // Winter, Spring, Summer, Fall, Holiday
-  awardsPlay            Boolean  @default(false) @map("awards_play")
-  festivalPremiere      String?  @map("festival_premiere")
-  criticBaitSignals     String   @map("critic_bait_signals") // JSON array stored as string
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
   
-  // Explanations
-  expectationsSummary   String   @map("expectations_summary")
-  receptionSummary      String   @map("reception_summary")
-  keySignals            String   @map("key_signals") // JSON array of pattern keys
-  
-  attempts              Attempt[]
+  // Relations
+  dossiers          Dossier[]
+  movieTags         MovieTag[]
+  outcomes          Outcome[]
   
   @@map("movies")
 }
 
+// Note: SQLite doesn't support enums, so we use String types with comments above
+
+// Dossier: raw text and metadata for a movie
+model Dossier {
+  id                  String   @id @default(cuid())
+  movieId             String   @map("movie_id")
+  capturedAt          DateTime @default(now()) @map("captured_at")
+  rawText             String   @map("raw_text")
+  sourceNotes         String?  @map("source_notes")
+  extractedTagsVersion String? @map("extracted_tags_version")
+  createdBy           String   @default("manual") @map("created_by")
+  
+  movie               Movie    @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  
+  @@map("dossiers")
+}
+
+// Tag dictionary: pattern library for interpretability
+model Tag {
+  id          String    @id @default(cuid())
+  key         String    @unique
+  name        String
+  description String
+  category    String    // e.g., "Genre", "IP", "Studio", "Pattern"
+  valueType   String    @map("value_type") // BOOL, ENUM, INT, FLOAT
+  
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  
+  movieTags   MovieTag[]
+  
+  @@map("tags")
+}
+
+// Note: TagValueType is stored as String (BOOL, ENUM, INT, FLOAT)
+
+// Junction: tags applied to movies
+model MovieTag {
+  id          String      @id @default(cuid())
+  movieId     String      @map("movie_id")
+  tagId       String      @map("tag_id")
+  value       String      // Stored as string, parsed based on tag.valueType
+  provenance  String      @default("MANUAL") // MANUAL, RULE, LLM
+  createdAt   DateTime    @default(now()) @map("created_at")
+  
+  movie       Movie       @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  tag         Tag         @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  
+  @@unique([movieId, tagId])
+  @@map("movie_tags")
+}
+
+// Note: TagProvenance is stored as String (MANUAL, RULE, LLM)
+
+// Outcome: tomatometer score snapshots
+model Outcome {
+  id          String   @id @default(cuid())
+  movieId     String   @map("movie_id")
+  tomatometer Int      // 0-100
+  snapshotDate DateTime @map("snapshot_date") @default(now())
+  isFinal     Boolean  @default(false) @map("is_final")
+  
+  movie       Movie    @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  
+  @@map("outcomes")
+}
+
+// Model run: tracks training runs and artifacts
+model ModelRun {
+  id            String   @id @default(cuid())
+  createdAt     DateTime @default(now()) @map("created_at")
+  datasetSize   Int      @map("dataset_size")
+  featureVersion String  @map("feature_version") // e.g., "v1", "v2"
+  artifactPaths String   @map("artifact_paths") // JSON array of artifact file paths
+  metricsJson   String   @map("metrics_json") // JSON object with metrics
+  isActive      Boolean  @default(false) @map("is_active")
+  
+  @@map("model_runs")
+}
+
+// Legacy models (kept for migration compatibility - will be ignored in new workflows)
 model Attempt {
   id                      String   @id @default(cuid())
   createdAt               DateTime @default(now()) @map("created_at")
-  movieId                 String   @map("movie_id")
-  actualScore             Int      @map("actual_score")
-  oneSentenceJustification String  @map("one_sentence_justification")
+  movieId                 String?  @map("movie_id")
+  actualScore             Int?     @map("actual_score")
+  oneSentenceJustification String?  @map("one_sentence_justification")
   
-  // Band-based prediction fields
   selectedBandLow         Int?     @map("selected_band_low")
   selectedBandHigh        Int?     @map("selected_band_high")
   thresholdCorrect        Int?     @map("threshold_correct")
   thresholdTotal          Int?     @map("threshold_total")
   
-  // Legacy fields (nullable for backwards compatibility)
-  guessedScore            Int?     @map("guessed_score") // 0-100
+  guessedScore            Int?     @map("guessed_score")
   absoluteError           Int?     @map("absolute_error")
-  signedError             Int?     @map("signed_error") // guessed - actual
-  confidence              Int?     // 0-100
+  signedError             Int?     @map("signed_error")
+  confidence              Int?
   
-  movie                   Movie    @relation(fields: [movieId], references: [id], onDelete: Cascade)
   thresholds              AttemptThreshold[]
   
   @@map("attempts")
@@ -79,7 +168,7 @@ model Attempt {
 model AttemptThreshold {
   id              String   @id @default(cuid())
   attemptId       String   @map("attempt_id")
-  threshold       Int      // Score threshold (e.g., 80 means "RT >= 80?")
+  threshold       Int
   predictedYes    Boolean  @map("predicted_yes")
   actualYes       Boolean  @map("actual_yes")
   correct         Boolean
@@ -89,45 +178,31 @@ model AttemptThreshold {
   @@map("attempt_thresholds")
 }
 
-model Dossier {
-  id              String   @id @default(cuid())
-  createdAt       DateTime @default(now()) @map("created_at")
-  structuredFields String  @map("structured_fields") // JSON
-  dossierText     String   @map("dossier_text")
-  
-  runs            DossierRun[]
-  
-  @@map("dossiers")
-}
-
-model DossierRun {
-  id              String   @id @default(cuid())
-  createdAt       DateTime @default(now()) @map("created_at")
-  dossierId       String   @map("dossier_id")
-  triggeredPatterns String @map("triggered_patterns") // JSON array of pattern matches with evidence
-  predictedPoint  Int      @map("predicted_point")
-  predictedLow    Int      @map("predicted_low")
-  predictedHigh   Int      @map("predicted_high")
-  topDrivers      String   @map("top_drivers") // JSON array
-  counterfactuals String   @map("counterfactuals") // JSON array
-  
-  dossier         Dossier  @relation(fields: [dossierId], references: [id], onDelete: Cascade)
-  
-  @@map("dossier_runs")
-}
-
 model PatternLibrary {
   id                String   @id @default(cuid())
   patternKey        String   @unique @map("pattern_key")
   name              String
   description       String
-  howToUse          String   @map("how_to_use") // Bulleted text
-  typicalDirection  String   @map("typical_direction") // Boost, Penalty, Depends
+  howToUse          String   @map("how_to_use")
+  typicalDirection  String   @map("typical_direction")
   typicalMagnitude  String   @map("typical_magnitude")
-  examples          String   // JSON array of movie titles
-  counterexamples   String   // JSON array of movie titles
-  relatedPatterns   String   @map("related_patterns") // JSON array of pattern_keys
+  examples          String
+  counterexamples   String
+  relatedPatterns   String   @map("related_patterns")
   
   @@map("pattern_library")
 }
 
+model DossierRun {
+  id              String   @id @default(cuid())
+  createdAt       DateTime @default(now()) @map("created_at")
+  dossierId       String?  @map("dossier_id")
+  triggeredPatterns String? @map("triggered_patterns")
+  predictedPoint  Int?     @map("predicted_point")
+  predictedLow    Int?     @map("predicted_low")
+  predictedHigh   Int?     @map("predicted_high")
+  topDrivers      String?  @map("top_drivers")
+  counterfactuals String?  @map("counterfactuals")
+  
+  @@map("dossier_runs")
+}

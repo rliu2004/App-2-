@@ -408,7 +408,13 @@ async function buildDataset(): Promise<void> {
     throw new Error('No movies found in database');
   }
 
-  console.log(`Found ${movies.length} movies (exporting all, no limits)`);
+  console.log(`Found ${movies.length} movies in database (exporting all, no limits)`);
+  
+  // Verify we're getting all movies - warn if count seems low
+  if (movies.length < 100) {
+    console.warn(`⚠️  Warning: Only ${movies.length} movies found in database. Expected ~125.`);
+    console.warn(`   Run: npm run db:seed to ensure all movies are loaded.`);
+  }
 
   // Collect all unique values for one-hot encoding
   const allGenres = new Set<string>();
@@ -496,7 +502,14 @@ async function buildDataset(): Promise<void> {
     dataset.push(row);
   }
 
-  console.log(`Built ${dataset.length} dataset rows`);
+  console.log(`\n=== DATASET BUILD SUMMARY ===`);
+  console.log(`Movies in database: ${movies.length}`);
+  console.log(`Dataset rows built: ${dataset.length}`);
+  if (dataset.length !== movies.length) {
+    console.warn(`⚠️  Warning: Dataset row count (${dataset.length}) doesn't match movie count (${movies.length})`);
+  } else {
+    console.log(`✅ Dataset row count matches movie count`);
+  }
 
   // Ensure artifacts directory exists
   const artifactsDir = path.join(process.cwd(), 'ml', 'artifacts');
@@ -578,4 +591,5 @@ if (require.main === module) {
 }
 
 export { buildDataset };
+
 

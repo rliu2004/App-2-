@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'RT Pattern Trainer',
-  description: 'Train your pattern recognition skills to predict Rotten Tomatoes scores',
+  title: 'Rotten Tomatoes Tomatometer Predictor',
+  description: 'Data-driven Rotten Tomatoes tomatometer band prediction for upcoming movies',
 }
 
 export default function RootLayout({

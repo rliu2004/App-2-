@@ -12,9 +12,9 @@ export const prisma =
 
 // Enable WAL mode for SQLite to reduce locking issues
 if (!globalForPrisma.prisma) {
-  // Execute PRAGMA on first connection
-  prisma.$executeRaw`PRAGMA journal_mode=WAL;`.catch((err) => {
-    console.warn('Failed to enable WAL mode:', err);
+  // Execute PRAGMA on first connection (use queryRaw since PRAGMA returns results)
+  prisma.$queryRawUnsafe('PRAGMA journal_mode=WAL;').catch((err) => {
+    console.warn('[db] WAL mode skipped (non-fatal):', err);
   });
 }
 

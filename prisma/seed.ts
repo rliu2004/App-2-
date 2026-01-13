@@ -24,12 +24,12 @@ async function retryOperation<T>(operation: () => Promise<T>, maxRetries = 3, de
 async function main() {
   console.log('Seeding database...');
 
-  // Enable WAL mode (use unsafe to handle result)
+  // Enable WAL mode (use queryRaw since PRAGMA returns results)
   try {
-    await prisma.$executeRawUnsafe('PRAGMA journal_mode=WAL;');
-    console.log('WAL mode enabled');
+    await prisma.$queryRawUnsafe('PRAGMA journal_mode=WAL;');
+    console.log('[db] WAL mode enabled');
   } catch (error) {
-    console.warn('Could not enable WAL mode:', error);
+    console.warn('[db] WAL mode skipped (non-fatal):', error);
   }
 
   // Clear existing data with retry (only if tables exist)
@@ -190,6 +190,9 @@ async function main() {
 
   // Merge both datasets
   const allMovies = [...moviesData, ...normalizedExtraMovies];
+  console.log(`\n=== SEED SUMMARY ===`);
+  console.log(`Base movies (movies_seed.json): ${moviesData.length}`);
+  console.log(`Extra movies (movies_seed_extra.json): ${normalizedExtraMovies.length}`);
   console.log(`Total movies to seed: ${allMovies.length} (${moviesData.length} base + ${normalizedExtraMovies.length} extra)`);
 
   let moviesCreated = 0;
@@ -254,8 +257,23 @@ async function main() {
     });
   }
 
+  console.log(`\n=== SEED RESULTS ===`);
   console.log(`Seeded ${moviesCreated} new movies, updated ${moviesUpdated} existing movies`);
-  console.log(`Total: ${moviesCreated + moviesUpdated} movies processed`);
+  console.log(`Total processed: ${moviesCreated + moviesUpdated} movies`);
+
+  // Verify final count in database
+  const finalCount = await prisma.movie.count();
+  console.log(`\n=== SEED VERIFICATION ===`);
+  console.log(`Movies in database: ${finalCount}`);
+  console.log(`Expected: ${allMovies.length} (${moviesData.length} base + ${normalizedExtraMovies.length} extra)`);
+  if (finalCount < allMovies.length * 0.9) {
+    console.warn(`⚠️  Warning: Database count (${finalCount}) is significantly less than expected (${allMovies.length})`);
+    console.warn(`   This may indicate duplicate titles/years or database write issues.`);
+  } else if (finalCount === allMovies.length) {
+    console.log(`✅ Database count exactly matches expected (${finalCount} movies)`);
+  } else {
+    console.log(`✅ Database count matches expected range (${finalCount} vs ${allMovies.length})`);
+  }
   console.log('Seeding complete!');
 }
 
